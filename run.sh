@@ -5,8 +5,17 @@ echo "🔨 Compiling Java servlets..."
 # Create classes directory
 mkdir -p webapp/WEB-INF/classes
 
+# Tomcat 10 instance in the workspace (Jakarta Servlet API)
+TOMCAT_BASE="/workspaces/Bosan/.tomcat"
+SERVLET_API_JAR="/usr/share/java/jakarta-servlet-api-6.1.0.jar"
+
+# Create a user-owned Tomcat instance if missing
+if [ ! -d "$TOMCAT_BASE" ]; then
+    tomcat10-instance-create "$TOMCAT_BASE"
+fi
+
 # Compile servlets
-javac -cp "/opt/tomcat/lib/servlet-api.jar" \
+javac -cp "$SERVLET_API_JAR" \
       -d webapp/WEB-INF/classes \
       src/com/login/LoginServlet.java \
       src/com/login/LogoutServlet.java
@@ -21,18 +30,18 @@ fi
 echo "📦 Deploying to Tomcat..."
 
 # Clean previous deployment
-rm -rf /opt/tomcat/webapps/login-app
+rm -rf "$TOMCAT_BASE/webapps/login-app"
 
 # Copy webapp to Tomcat
-cp -r webapp /opt/tomcat/webapps/login-app
+cp -r webapp "$TOMCAT_BASE/webapps/login-app"
 
 echo "🚀 Starting Tomcat server..."
 
 # Stop Tomcat if running
-/opt/tomcat/bin/catalina.sh stop 2>/dev/null
+"$TOMCAT_BASE/bin/shutdown.sh" 2>/dev/null
 
 # Start Tomcat
-/opt/tomcat/bin/catalina.sh start
+"$TOMCAT_BASE/bin/startup.sh"
 
 echo ""
 echo "✨ Application is starting..."
@@ -42,5 +51,5 @@ echo "📝 Demo credentials:"
 echo "   Username: admin"
 echo "   Password: password"
 echo ""
-echo "To stop the server, run: /opt/tomcat/bin/catalina.sh stop"
-echo "To view logs, run: tail -f /opt/tomcat/logs/catalina.out"
+echo "To stop the server, run: $TOMCAT_BASE/bin/shutdown.sh"
+echo "To view logs, run: tail -f $TOMCAT_BASE/logs/catalina.out"
